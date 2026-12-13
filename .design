@@ -1,0 +1,274 @@
+# Abeced 根级视觉契约（Draft / 原型验证阶段）
+# 功能与行为规格见 openspec/specs/；本文件仅描述视觉语言、排版、密度、色调与交互质感。
+# 重要：当前为 status: bootstrap（未锁定），瑞士现代主义 × 编辑部 × 轻微工业风仅为初步原型方向，待真机启动器原型验证后再决定是否 lock。
+schema: design.v1
+name: abeced
+version: 0.1.0
+status: bootstrap
+description: Abeced 原生应用启动中心的视觉契约草案（Swiss Modernism × Editorial × subtle Industrial，尚未锁定）。
+
+agent:
+  instructions: |
+    READ
+    - 任何 UI 生成、原型改造、主题调整或视觉评审前先加载本文件。
+    - 顺序：overview/intent → constraints → policy/decisions → tokens → themes → voice → rationale → components/patterns → locked。
+    - 本文件当前为 status: bootstrap（Draft），locked 为空，旨在用真实启动器原型验证方向，不要把草案当成最终锁定规范。
+
+    FOLLOW (generate or edit UI)
+    - 优先使用 components 目录中的组件语义，遵守其 when / when_not 与 decisions。
+    - 在 Go 代码中将所有 token 集中映射到 theme.go，禁止在 main.go 散落裸 hex / spacing / radius。
+    - 应用 patterns.*；强制执行 constraints.always 与 constraints.never；所有 UI 文案遵循 voice.*。
+    - 视觉张力集中在 intent.signature（大号字母排印锚点 + 1px 瑞士网格线 + 单一品牌强调色）；其余区域保持克制。
+    - 必须同时兼顾 light 与 dark 两种独立调色模式，禁止简单反色。
+
+    UPDATE
+    - 设计方向演进时就地编辑本文件；Git 记录历史。
+    - 禁止在本文件新增 ops / proposed_changes / history 字段；禁止另建 DESIGN.md 或平行设计系统。
+    - 只有在用户明确确认原型方向后，才将 status 推进至 refine/lock 并填充 locked 列表。
+
+    VERIFY
+    - 对比 tokens 与 theme.go 常量、components 与 main.go/scrubber.go 实际渲染。
+    - 按 token 组报告 added / removed / modified，并在破坏现有组件依赖时标 regression flag。
+
+overview: |
+  Abeced 是一台精密的字母索引应用启动工具，像一张印刷精良的瑞士排印索引表与桌面工具仪表的结合：
+  以清晰网格、强层级排版、克制的 1px 细线分隔与极少圆角建立秩序感，用单色纸墨基底衬托单一品牌强调色，
+  让用户在 0.3 秒内通过字母索引或模糊搜索锁定并启动应用。
+  （草案说明：本方向用于取代早期 Material You Expressive 的大圆角卡片与弹性 Bento 风格，待实机原型验证后再决定是否锁定。）
+
+intent:
+  direction: Swiss Modernism × Editorial × subtle Industrial (Draft — pending prototype validation)
+  reference: >
+    A Swiss typographic directory index (Müller-Brockmann grid discipline + crisp editorial metadata
+    + Braun-like utilitarian precision): stark hairline rules, oversized index letterforms as the
+    visual hero, tabular-numeral row indices (01, 02), and a single signal-vermilion accent over
+    warm-neutral monochrome paper/ink surfaces.
+  signature: >
+    Oversized architectural index letter display (active prefix hero + numbered app rows 01/02)
+    paired with a razor-sharp 1px grid and a single signal accent reserved strictly for active
+    scrub/selection state.
+  treatment: utilitarian
+
+voice:
+  register: concise, precise, neutral-utilitarian
+  casing: Title Case for labels and menu items; UPPERCASE tracked-out micro-labels for index headers and metadata
+  terminology:
+    launcher: Abeced
+    index_rail: A–Z Index
+    favorites: Pinned
+    recent: Recent
+    collections: Groups
+    system_tools: System Utilities
+  errors: Plain, single-line factual status without exclamation marks or filler words.
+
+targets:
+  desktop:
+    platform: macOS (primary), Windows (secondary)
+    framework: MyGo 1.0 (pure Go, CGO_ENABLED=0)
+    window_mode: Native floating window / Flyout popover (compact 420-520px width, 560-680px height)
+
+tokens:
+  color:
+    surface:
+      canvas: "#F7F6F2"       # Warm archival paper (Light)
+      panel: "#FFFFFF"        # Crisp sheet surface
+      subtle: "#EEEDE8"       # Hover / inactive well
+      hairline: "#D9D7D0"     # 1px structural divider
+      hairline-strong: "#141413" # High-contrast header rule
+    ink:
+      primary: "#141413"      # Near-black typographic ink
+      secondary: "#575652"    # Metadata / bundle subtitle
+      muted: "#8C8A83"        # Row numbers (01, 02) / inactive rail letters
+      inverse: "#F7F6F2"      # Text on accent or dark pill
+    accent:
+      signal: "#E03A24"       # International Swiss vermilion — ONLY for active letter/focus/running indicator
+      signal-soft: "#FCEAE7"  # Subtle active wash when needed
+    semantic:
+      running: "#E03A24"      # Active running app dot (or crisp monochrome indicator)
+      warning: "#B86B00"
+  typography:
+    family:
+      display: "Helvetica Neue, SF Pro Display, Inter, sans-serif"
+      body: "SF Pro Text, Helvetica Neue, Inter, sans-serif"
+      mono: "SF Mono, JetBrains Mono, Menlo, monospace"
+    scale:
+      hero-index: { size: "36px", weight: 700, line_height: "1.0", tracking: "-0.03em" }
+      section-kicker: { size: "10px", weight: 600, line_height: "1.2", tracking: "0.10em" }
+      search-input: { size: "15px", weight: 500, line_height: "1.3", tracking: "-0.01em" }
+      row-title: { size: "14px", weight: 600, line_height: "1.25", tracking: "-0.01em" }
+      row-index: { size: "11px", weight: 500, line_height: "1.2", tracking: "0.04em", tabular: true }
+      row-meta: { size: "11px", weight: 400, line_height: "1.2", tracking: "0.01em" }
+      rail-letter: { size: "11px", weight: 600, line_height: "1.0", tracking: "0.02em" }
+      bubble-letter: { size: "24px", weight: 700, line_height: "1.0", tracking: "-0.02em" }
+  spacing:
+    unit: "4px"
+    xs: "4px"
+    sm: "8px"
+    md: "12px"
+    lg: "16px"
+    xl: "24px"
+    row-y: "6px"
+    row-x: "12px"
+    rail-width: "26px"
+  radius:
+    none: "0px"
+    micro: "2px"
+    sm: "4px"
+    indicator: "999px" # Strictly for 4-6px running status dot only
+  border:
+    hairline: "1px"
+    accent-rule: "2px"
+  elevation:
+    flat: "none"
+    overlay-bubble: "0 4px 12px rgba(20, 20, 19, 0.14)"
+  motion:
+    character: crisp, mechanical, zero-bounce
+    duration:
+      instant: "0ms"
+      fast: "90ms"
+      standard: "140ms"
+    easing:
+      standard: "cubic-bezier(0.2, 0.0, 0.0, 1.0)"
+    scrub-feedback: "Immediate state transition with tight 90ms highlight; no spring overshoot."
+
+themes:
+  light:
+    surface.canvas: "#F7F6F2"
+    surface.panel: "#FFFFFF"
+    surface.subtle: "#EEEDE8"
+    surface.hairline: "#D9D7D0"
+    surface.hairline-strong: "#141413"
+    ink.primary: "#141413"
+    ink.secondary: "#575652"
+    ink.muted: "#8C8A83"
+    ink.inverse: "#F7F6F2"
+    accent.signal: "#E03A24"
+    accent.signal-soft: "#FCEAE7"
+  dark:
+    surface.canvas: "#111110"
+    surface.panel: "#181816"
+    surface.subtle: "#222220"
+    surface.hairline: "#2C2C29"
+    surface.hairline-strong: "#F2F0EA"
+    ink.primary: "#F2F0EA"
+    ink.secondary: "#A6A49C"
+    ink.muted: "#6B6963"
+    ink.inverse: "#111110"
+    accent.signal: "#FF5238"
+    accent.signal-soft: "#2D1815"
+
+policy:
+  hierarchy: [typography, grid_alignment, contrast, spacing, color]
+  reuse: prefer_catalog
+  if_missing: invent_with_note
+  a11y:
+    min_contrast_text: "7:1 target (AAA) for primary ink, >= 4.5:1 (AA) for secondary ink"
+    keyboard_focus: "2px solid {tokens.color.accent.signal} or crisp inverted bar; never rely on shadow alone"
+
+constraints:
+  always:
+    - "Use 1px hairline dividers ({tokens.color.surface.hairline}) to structure regions instead of heavy drop shadows or floating cards."
+    - "Keep corner radius <= 4px ({tokens.radius.none} to {tokens.radius.sm}) on all panels, rows, inputs, and buttons."
+    - "Display tabular-numeral row indices (01, 02, ...) or clear typographic prefix markers to reinforce Swiss directory order."
+    - "Keep the primary A–Z scrub rail vertically anchored so dragging/scrubbing never shifts hit targets."
+    - "Reserve {tokens.color.accent.signal} strictly for active selection, active scrub letter, focus bar, or running indicator."
+  never:
+    - "Never use Material You Expressive large rounded cards (16px-28px radius), pill-shaped action buttons, or bouncy spring physics."
+    - "Never stack multi-color pastel containers or Bento-grid decorative tiles inside the launcher."
+    - "Never use heavy glassmorphism blur as a substitute for clear typographic contrast."
+    - "Never inject unrequested command-palette bloat (AI chat, clipboard history, web search) into the primary launcher frame."
+
+decisions:
+  app_row:
+    - if: "row is selected or keyboard-focused"
+      then: "use {tokens.color.surface.subtle} background with 2px left bar in {tokens.color.accent.signal} and {tokens.color.ink.primary} text"
+    - if: "row is default"
+      then: "transparent background on {tokens.color.surface.canvas}, bottom 1px {tokens.color.surface.hairline}, tabular index in {tokens.color.ink.muted}"
+  scrub_rail:
+    - if: "letter has matching apps and is active"
+      then: "solid {tokens.color.accent.signal} square/micro-radius marker with {tokens.color.ink.inverse} bold letter"
+    - if: "letter has matching apps and is inactive"
+      then: "{tokens.color.ink.primary} on transparent"
+    - if: "letter has no matching apps under current filter"
+      then: "{tokens.color.ink.muted} dimmed (or hidden in active search mode per openspec/specs/search/spec.md)"
+
+components:
+  search_bar:
+    when: "Always pinned at the top of the launcher header for immediate real-time search (⌘F)."
+    when_not: "Never hidden behind a toggle or floating modal."
+    backgroundColor: "{tokens.color.surface.panel}"
+    textColor: "{tokens.color.ink.primary}"
+    typography: "{tokens.typography.scale.search-input}"
+    rounded: "{tokens.radius.none}"
+    padding: "10px 12px"
+    height: "42px"
+    border_bottom: "1px solid {tokens.color.surface.hairline-strong}"
+  index_header:
+    when: "Displays active A–Z prefix breadcrumb (e.g. A › D), match count, and active sort/filter mode."
+    backgroundColor: "{tokens.color.surface.canvas}"
+    textColor: "{tokens.color.ink.primary}"
+    typography: "{tokens.typography.scale.hero-index}"
+    rounded: "{tokens.radius.none}"
+    padding: "8px 12px"
+  app_row:
+    when: "Primary list item representing an installed application."
+    backgroundColor: "{tokens.color.surface.canvas}"
+    textColor: "{tokens.color.ink.primary}"
+    typography: "{tokens.typography.scale.row-title}"
+    rounded: "{tokens.radius.none}"
+    padding: "6px 12px"
+    height: "40px"
+    elements:
+      - "Tabular index number (01, 02) in {tokens.typography.scale.row-index}"
+      - "Crisp 20px-24px app icon"
+      - "App name in {tokens.typography.scale.row-title}"
+      - "Optional compact category/shortcut/running dot on trailing edge"
+  scrub_rail:
+    when: "Configurable A–Z index surface: horizontal multi-row A–Z grid with downward L2/L3 index strip (Below / Right / Auto-reveal modes) or classic vertical A–Z spine (Rail mode)."
+    backgroundColor: "{tokens.color.surface.canvas}"
+    textColor: "{tokens.color.ink.primary}"
+    typography: "{tokens.typography.scale.rail-letter}"
+    rounded: "{tokens.radius.micro}"
+    width: "{tokens.spacing.rail-width}"
+  settings_drawer:
+    when: "Collapsible inline Swiss settings drawer toggled from filter_strip for index layout (Below / Right / Auto / Rail), populated-only letters toggle, and Chinese indexing (# Symbol vs A–Z Pinyin)."
+    backgroundColor: "{tokens.color.surface.panel}"
+    textColor: "{tokens.color.ink.primary}"
+    typography: "{tokens.typography.scale.section-kicker}"
+    rounded: "{tokens.radius.none}"
+    border_bottom: "1px solid {tokens.color.surface.hairline-strong}"
+  scrub_bubble:
+    when: "Pointer-following HUD shown strictly while actively pressing/scrubbing the letter rail."
+    backgroundColor: "{tokens.color.ink.primary}"
+    textColor: "{tokens.color.ink.inverse}"
+    typography: "{tokens.typography.scale.bubble-letter}"
+    rounded: "{tokens.radius.micro}"
+    padding: "8px 12px"
+    elevation: "{tokens.elevation.overlay-bubble}"
+  filter_strip:
+    when: "Compact single-line utility bar for view/sort/collection switches (All / Pinned / Recent / Groups, Sort mode, System tools toggle)."
+    backgroundColor: "{tokens.color.surface.canvas}"
+    textColor: "{tokens.color.ink.secondary}"
+    typography: "{tokens.typography.scale.section-kicker}"
+    rounded: "{tokens.radius.none}"
+    height: "28px"
+
+patterns:
+  launcher_frame:
+    treatment: utilitarian
+    structure:
+      - "Top: search_bar (full-bleed, bottom strong 1px rule)"
+      - "Sub-header: filter_strip (sort / view / system-tools toggle, 1px hairline)"
+      - "Body split: Left main column (index_header + high-density app_row list) | Right fixed scrub_rail (1px left hairline)"
+      - "Overlay: scrub_bubble (only during active drag/scrub)"
+      - "Footer: 1px hairline status line (total/filtered count, active sort, shortcut hints)"
+
+locked: []
+
+sources:
+  - "User strategic direction in conversation (2026-12-13): Swiss Modernism × Editorial × subtle Industrial draft replacing MD3E."
+  - "Current codebase reference: theme.go, main.go, scrubber.go (pre-redesign MD3E baseline)."
+
+omitted:
+  - "tokens.sound (desktop launcher ships silent by default)"
+  - "integrations.shadcn (native Go / MyGo 1.0 UI, not web/Tailwind)"

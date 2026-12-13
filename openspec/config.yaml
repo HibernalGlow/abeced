@@ -1,0 +1,20 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  Abeced 是基于 MyGo 1.0 (纯 Go, CGO_ENABLED=0) 构建的轻量原生应用启动中心。
+  核心差异化：A–Z 连续多级字母 Scrubbing + 智能实时搜索 + 可组合使用感知排序 + 轻量应用分组（Collections）。
+  明确排除 Raycast 式全能命令面板膨胀功能（剪贴板、AI 对话、网页搜索、插件商店、全盘文件搜索）。
+  视觉契约唯一真源位于仓库根 `.design`（AgentsORG/DESIGN design.v1），不另建 DESIGN.md。
+  当前 `.design` 处于 status: bootstrap（Draft，未锁定），原型验证通过后再锁定。
+
+rules:
+  proposal:
+    - 写明变更背景、候选方案/决策理由，并显式列出 out of scope。
+  specs:
+    - capability-path 使用 kebab-case 目录路径；Scenario 使用 WHEN / THEN 描述可验证行为。
+    - 引用视觉规则时写 `.design` 点路径（如 `{tokens.color.accent.signal}`），不在 spec 中硬编码重复色值。
+  design:
+    - 说明架构与状态流转；视觉层引用 `.design` 点路径与组件名。
+  tasks:
+    - 按可独立验证的验收点拆分，附带验证方式（如 `CGO_ENABLED=0 go test -v ./...` 或实机原型验收）。

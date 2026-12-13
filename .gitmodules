@@ -1,0 +1,3 @@
+[submodule "third_party/mygo-md3e"]
+	path = third_party/mygo-md3e
+	url = https://github.com/imicola/mygo-md3e.git
